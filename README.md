@@ -4,6 +4,9 @@ X 照片收录 · A collection of photos shared on X (formerly Twitter)
 
 🖼️ **在线画廊 / Online gallery**: https://ahq-xhfqj.github.io/X-Photo-Collection/
 
+> 这里是 **ahq-xhfqj** 的个人照片收录站，收集与整理发布在 X（原 Twitter）上的照片，并尽量保留原帖链接，方便回溯来源与欣赏原作。
+> *A personal photo collection by **ahq-xhfqj** — gathering photos shared on X (formerly Twitter), with original-post links preserved whenever possible for traceability and appreciation.*
+
 ## 简体中文
 
 用于收录和整理发布在 X（原 Twitter）上的照片。照片保存在 `ing/` 目录，并通过 GitHub Pages 提供网页画廊浏览（`index.html`）。
