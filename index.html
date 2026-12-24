@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X 照片收录</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fastly.jsdelivr.net">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+<link rel="dns-prefetch" href="https://data.jsdelivr.com">
+<link rel="dns-prefetch" href="https://api.github.com">
 <style>
 :root{
   --bg:#0d1117; --bg2:#161b22; --bg3:#1f2630; --border:#30363d;
@@ -14,6 +19,7 @@
 html{color-scheme:dark}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;min-height:100vh}
 a{color:var(--accent)}
+
 header{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 20px}
 .hwrap{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .hleft h1{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
@@ -27,6 +33,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.92);backdrop-f
 .btn:disabled{opacity:.55;cursor:default}
 #refresh.spinning .ric{display:inline-block;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
 .toolbar{max-width:1280px;margin:16px auto 0;padding:0 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #search{flex:1;min-width:220px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 14px;font-size:14px;outline:none;font-family:inherit}
 #search:focus{border-color:var(--accent)}
@@ -35,7 +42,14 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.92);backdrop-f
 #status{font-size:12.5px;color:var(--text2)}
 #status.warn{color:var(--warn)}
 #shown-count{font-size:12px;color:var(--text2)}
+
 main{max-width:1280px;margin:0 auto;padding:14px 20px 40px}
+.tabs{max-width:1280px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px}
+.tab{background:var(--bg2);border:1px solid var(--border);color:var(--text2);border-radius:999px;padding:8px 18px;font-size:14px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s,background .15s}
+.tab b{font-weight:600;margin-left:2px}
+.tab:hover{border-color:var(--accent);color:var(--text)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .tile{position:relative;aspect-ratio:1/1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
 .tile:hover{transform:translateY(-3px);border-color:var(--accent)}
@@ -44,43 +58,44 @@ main{max-width:1280px;margin:0 auto;padding:14px 20px 40px}
 .tile:hover figcaption{opacity:1}
 .tile .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .fsize{color:#9aa4b2;flex-shrink:0}
-#empty{text-align:center;color:var(--text2);padding:70px 0;font-size:14px}
-.tabs{max-width:1280px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px}
-.tab{background:var(--bg2);border:1px solid var(--border);color:var(--text2);border-radius:999px;padding:8px 18px;font-size:14px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s}
-.tab b{font-weight:600;margin-left:2px}
-.tab:hover{border-color:var(--accent);color:var(--text)}
-.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tile.has-src::after{content:"↗";position:absolute;top:6px;right:6px;background:rgba(29,155,240,.92);color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
+.failed-ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:var(--text2);font-size:12px;background:var(--bg2)}
+.failed-ph a{color:var(--accent);font-size:12px;text-decoration:none}
+#empty,#vempty{text-align:center;color:var(--text2);padding:70px 0;font-size:14px}
+
 #vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.vcard{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.vcard{position:relative;aspect-ratio:16/9;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
 .vcard:hover{transform:translateY(-3px);border-color:var(--accent)}
-.vcard video{width:100%;height:100%;object-fit:cover;display:block}
-.vcard .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;color:rgba(255,255,255,.9);text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;opacity:.85;transition:opacity .15s}
-.vcard:hover .vplay{opacity:1}
+.vplaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,var(--bg2),var(--bg3));color:var(--text2)}
+.vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.vplay span{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;backdrop-filter:blur(4px);transition:transform .15s,background .15s}
+.vcard:hover .vplay span{transform:scale(1.08);background:rgba(29,155,240,.85)}
 .vcard figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:11px;padding:18px 8px 6px;display:flex;justify-content:space-between;gap:6px;opacity:0;transition:opacity .15s;pointer-events:none}
 .vcard:hover figcaption{opacity:1}
 .vcard .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vcard .fsize{color:#9aa4b2;flex-shrink:0}
-#empty,#vempty{text-align:center;color:var(--text2);padding:70px 0;font-size:14px}
+
 footer{border-top:1px solid var(--border);color:var(--text2);font-size:12px;text-align:center;padding:20px;line-height:1.9}
 footer a{color:var(--accent);text-decoration:none}
-#lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column}
-#lightbox[hidden]{display:none}
+
+#lightbox,#vmodal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column}
+#lightbox[hidden],#vmodal[hidden]{display:none}
 #lb-img{max-width:92vw;max-height:76vh;object-fit:contain;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.6);transition:opacity .2s}
 #lb-img.loading{opacity:.25}
+#vm-video{max-width:92vw;max-height:76vh;background:#000;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
 .lb-bar{margin-top:14px;display:flex;gap:14px;align-items:center;font-size:13px;color:var(--text2);flex-wrap:wrap;justify-content:center;padding:0 60px}
 .lb-bar a{color:var(--accent);text-decoration:none}
 .lb-bar a:hover{text-decoration:underline}
 .lb-note{color:var(--text)}
+#lb-failed,#vm-failed{margin-top:12px;font-size:13px;color:var(--warn)}
+#lb-failed a,#vm-failed a{color:var(--accent)}
 .lb-btn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;font-family:inherit;transition:background .15s}
 .lb-btn:hover{background:rgba(255,255,255,.2)}
 #lb-prev{left:14px;top:50%;transform:translateY(-50%)}
 #lb-next{right:14px;top:50%;transform:translateY(-50%)}
 #lb-close{top:14px;right:14px;font-size:20px}
-#vmodal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column}
-#vmodal[hidden]{display:none}
-#vm-video{max-width:92vw;max-height:76vh;background:#000;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
-#vm-failed{margin-top:12px;font-size:13px;color:var(--warn)}
-#vm-failed a{color:var(--accent)}
+#vm-close{top:14px;right:14px;font-size:20px}
+
 @media (max-width:640px){
   header{padding:10px 14px}
   .hleft h1{font-size:17px}
@@ -121,11 +136,12 @@ footer a{color:var(--accent);text-decoration:none}
   </div>
 </div>
 
+<div class="tabs">
+  <button class="tab active" id="tab-photos" data-tab="photos">📷 照片 <b id="tc-photos">0</b></button>
+  <button class="tab" id="tab-videos" data-tab="videos">🎬 视频 <b id="tc-videos">0</b></button>
+</div>
+
 <main>
-  <div class="tabs">
-    <button class="tab active" id="tab-photos" data-tab="photos">📷 照片 <b id="tc-photos">0</b></button>
-    <button class="tab" id="tab-videos" data-tab="videos">🎬 视频 <b id="tc-videos">0</b></button>
-  </div>
   <section id="photo-sec">
     <div id="grid"></div>
     <div id="empty" hidden>没有找到匹配的照片</div>
@@ -135,6 +151,11 @@ footer a{color:var(--accent);text-decoration:none}
     <div id="vempty" hidden></div>
   </section>
 </main>
+
+<footer>
+  数据来源：<a href="https://github.com/ahq-xhfqj/X-Photo-Collection" target="_blank" rel="noopener">github.com/ahq-xhfqj/X-Photo-Collection</a>（ing/ 照片 · videos/ 视频）<br>
+  页面打开时自动获取最新文件清单并本地缓存，新增内容自动显示；资源优先经 jsDelivr CDN 加载，失败时自动切换备用源。
+</footer>
 
 <div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="照片查看器">
   <button id="lb-close" class="lb-btn" aria-label="关闭">×</button>
@@ -154,7 +175,7 @@ footer a{color:var(--accent);text-decoration:none}
 
 <div id="vmodal" hidden role="dialog" aria-modal="true" aria-label="视频播放器">
   <button id="vm-close" class="lb-btn" aria-label="关闭">×</button>
-  <video id="vm-video" controls playsinline preload="metadata"></video>
+  <video id="vm-video" controls playsinline preload="none"></video>
   <div id="vm-failed" hidden>视频加载失败 · <a id="vm-failed-link" href="#" target="_blank" rel="noopener">到 GitHub 查看 ↗</a></div>
   <div class="lb-bar">
     <span id="vm-name"></span>
@@ -165,28 +186,37 @@ footer a{color:var(--accent);text-decoration:none}
 
 <script>
 "use strict";
-/* ============ 配置 ============ */
+/* ============================================================
+   配置
+   ============================================================ */
 var REPO = "ahq-xhfqj/X-Photo-Collection";
 var BRANCH = "main";
-var DIR = "ing/";
-var THUMBDIR = "thumbs/";
-var VIDDIR = "videos/";
+var DIR = "ing/";          /* 照片原图目录 */
+var THUMBDIR = "thumbs/";  /* 照片缩略图目录 */
+var VIDDIR = "videos/";    /* 视频目录 */
+var VIDEO_ENABLED = true;  /* 视频选项卡开关 */
 var SNAPSHOT_DATE = "2026-12-24";
-/* UI 下架开关：false 时页面不显示视频选项卡与视频网格，但仓库 videos/ 目录及源文件保持不变 */
-var VIDEO_ENABLED = false;
-/* 内置照片清单快照 [[文件名, 字节大小], ...]，由构建脚本注入 */
-var SNAPSHOT = [["HY029pZbcAAZXt-.jpg",56103],["HY04GGqbMAABPj2.jpg",106242],["HY055uQagAAATak.jpg",16940],["HY06c4xasAADhPM.jpg",1443954],["HY08AGYbYAAoatI.jpg",228565],["HY1-h5aacAAqLQA.jpg",118293],["HY164pNaUAAY68h.jpg",52724],["HY164pQaEAAZJTf.jpg",10873],["HY17aA_asAAjUKp.jpg",63901],["HY1AbOhaYAABzve.jpg",220622],["HY1AbOOacAAPBp1.jpg",231078],["HY1B7J-bQAAbWbr.jpg",242844],["HY1buWZbMAAg012.jpg",93219],["HY1CyXjaEAALdrN.jpg",252676],["HY1DAWbbIAAK8Pn.jpg",42718],["HY1i-0dbIAAeoWz.jpg",307223],["HY1i9HJbkAAtbDE.jpg",270482],["HY1iWGzWwAAXiE7.jpg",292618],["HY1k-Jza4AA-QFX.jpg",91783],["HY1k1sRWgAAFFHl.jpg",164999],["HY1kx1tbsAAR1lB.jpg",342862],["HY1kx6haEAAOnTe.jpg",325120],["HY1litVWMAA5zvL.jpg",247866],["HY1QPDca8AATAvb.jpg",61349],["HY1RBt2asAAsgHj.jpg",121914],["HY1rdNfbsAASkRD.png",417586],["HY1T04kbQAAl1U1.jpg",446849],["HY1t5zHb0AA3SHS.png",199513],["HY1tB5EbkAAqY2s.png",288787],["HY1tx5hXMAArC6j.jpg",178594],["HY1xDfxaEAARief.jpg",186752],["HY1Z3enbkAABsiH.jpg",315152],["HY1Z4dsa0AAZyt8.jpg",307006],["HY1Zfa3bYAA7JJ5.jpg",58981],["HY2_4zdaEAAOmqG.jpg",98472],["HY223YcbMAALJsE.png",68148],["HY223YObYAAxGLD.png",79449],["HY23Bi4a8AAMMbT.png",444952],["HY23BtLaMAEemVO.png",395557],["HY24wrlbAAAb55T.jpg",74008],["HY26Ew6aUAAK4lY.jpg",305665],["HY26FtTaEAAvISU.jpg",573577],["HY26vp7bsAEV-l_.jpg",95093],["HY2bO9wWMAEgPzi.jpg",82406],["HY2D4OsbgAAyWQk.jpg",346104],["HY2D4OyaIAAS8vk.jpg",321151],["HY2DAuKaMAAyJLd.jpg",270871],["HY2dfvSacAE-SrE.jpg",402815],["HY2fc53bQAA0NHm.jpg",108709],["HY2fdT8aoAEaUtW.jpg",90816],["HY2fuXnawAA-ASG.jpg",356944],["HY2gD1nbgAEYU6F.jpg",218466],["HY2glTZa0AAO5BP.png",396337],["HY2hXb7agAAefwa.jpg",146887],["HY2jGD4bsAAKgc3.jpg",95843],["HY2jN5ibcAAruHX.jpg",48719],["HY2jN5QbUAAPu-P.jpg",46607],["HY2jN5UbwAALOCZ.jpg",65729],["HY2kOBRagAA5r6P.jpg",334713],["HY2m2ACa0AAwx0N.png",302938],["HY2oAIgbwAADB5x.jpg",164919],["HY2Qt9GbUAAsvvu.jpg",685580],["HY2SOk4bYAAcLFv.jpg",213052],["HY2SOkobMAAvhmR.jpg",344505],["HY2SOkwbwAA5Cvr.jpg",343910],["HY2TGcsagAA3vuU.jpg",100789],["HY2uDYba0AAFU12.jpg",109263],["HY2uDYZakAA34lg.jpg",108590],["HY2VkkmasAARNe4.jpg",1647503],["HY2ZZccbQAAornc.jpg",994757],["HY3_z-DbkAAAB-B.png",668373],["HY3-310aMAAsZ7P.jpg",125308],["HY3A87_aQAAVAh-.jpg",92194],["HY3BI3ubkAA0qh5.png",207015],["HY3BI32aYAETHl3.png",254768],["HY3Ch9abQAAmaWl.png",455878],["HY3Ch13a8AAALZg.png",255354],["HY3Ch19bUAAj28h.png",215620],["HY3EigObgAAfnUa.jpg",226393],["HY3EWEMa4AAQiQd.png",285272],["HY3EWEMa4AAQiQd.png",246898],["HY3gAAka4AEoNlz.jpg",110766],["HY3gvWDagAApl20.jpg",86339],["HY3gvWebIAA99xN.jpg",73530],["HY3KyXUaIAAdkhW.png",449048],["HY3nMYwaAAAewCf.jpg",224877],["HY3P5_qW0AARQT3.jpg",91579],["HY3P6AWWIAAJHGM.jpg",84410],["HY3SY-la4AAkZbn.jpg",70079],["HY3SY-Ta8AAAt5A.jpg",77778],["HY3T4XOb0AE8-5J.jpg",79157],["HY3Tz63bMAABGd6.jpg",121835],["HY3TZcDWoAEZzn7.jpg",434131],["HY3TZcIWIAA4ACc.jpg",518694],["HY3TZcKWYAEqTnq.jpg",433700],["HY3u76tbIAAlkK1.jpg",210109],["HY3vyFfXoAAkwmd.jpg",59356],["HY3WQPqa4AA8Wqv.jpg",212581],["HY3wXktaoAAUQfz.jpg",361168],["HY3Z-ZRbYAA-rKC.jpg",245454],["HY4A12daYAAsEHZ.jpg",290833],["HY4A12laUAAyw4a.jpg",303969],["HY4C7-sbUAA7dzv.jpg",193105],["HY4CuunacAApCVT.jpg",132046],["HY4GyQkW0AARpbw.jpg",226685],["HY4Hpt0XgAAqEiJ.jpg",97953],["HY4KXAkaQAAKEhM.png",330319],["HY4TnqEbQAAECAS.jpg",105694],["HY4TnZVbwAAoL_u.jpg",85772],["HY5AvE-b0AAh1eN.jpg",101814],["HY5Ik8caQAAGTvR.jpg",52163],["HY5iNjJakAA7r6a.jpg",190695],["HY5j9K6aYAA8PvJ.jpg",413727],["HY5l-ZjacAAXdX3.jpg",168292],["HY5mN8DboAA7sXG.jpg",255395],["HY5sKyLbcAAvD5F.jpg",34186],["HY5tf0OagAAYQhc.jpg",452437],["HY5tTnca4AEQQu1.jpg",78957],["HY5umJlbAAAvZ1K.jpg",309278],["HY5v70fWkAAADh5.jpg",110456],["HY5VklbaYAA0dk-.jpg",134372],["HY5WOY7bQAAlcll.jpg",327601],["HY5WOY8bwAA6wGx.jpg",421376],["HY5WOZCb0AAYwRM.jpg",2298346],["HY5ZMOebIAANmWz.jpg",214740],["HY5ZMOZaYAA5UW1.jpg",220494],["HY17aA_asAAjUKp.jpg",63901],["HY23Bi4a8AAMMbT.png",444952],["HY23BtLaMAEemVO.png",395557],["HY24wrlbAAAb55T.jpg",74008],["HY26Ew6aUAAK4lY.jpg",305665],["HY26FtTaEAAvISU.jpg",573577],["HY26vp7bsAEV-l_.jpg",95093],["HY31cZoaIAACdt2.jpg",376920],["HY41DJgbcAADfte.jpg",342714],["HY43_Yxa0AALYSV.jpg",251920],["HY49CRNaoAAjLj8.jpg",67861],["HY55FkSaMAAqEC_.jpg",67861],["HY5UPmJlbAAAvZ1K.jpg",309278]];
-/* ============ 工具 ============ */
+var LIST_CACHE_KEY = "xpc_list_v2";   /* localStorage 清单缓存键 */
+var LIST_TTL = 10 * 60 * 1000;        /* 缓存有效期 10 分钟 */
+var FAST_FIRST = 8;                   /* 首屏高优先级加载的图片数 */
+var VIDEO_EXT = /\.(mp4|webm|ogv|ogg|mov|m4v|mkv|avi)$/i;
+
+/* 内置照片清单快照 [[文件名, 字节大小], ...]，断网兜底 */
+var SNAPSHOT = [["HaNcEovbUAEXhAI.jpg",151818],["HaPPgVcbYAUGiu2.jpg",76990],["HaRgqjgboAACTCl.jpg",137081],["HaRN_GQbYAAdAGR.png",509471],["HaTa76pawAAupkA.jpg",138337],["HY029pZbcAAZXt-.jpg",56103],["HY04GGqbMAABPj2.jpg",106242],["HY055uQagAAATak.jpg",16940],["HY06c4xasAADhPM.jpg",1443954],["HY08AGYbYAAoatI.jpg",228565],["HY1-h5aacAAqLQA.jpg",118293],["HY164pNaUAAY68h.jpg",52724],["HY164pQaEAAZJTf.jpg",10873],["HY17aA_asAAjUKp.jpg",63901],["HY1AbOhaYAABzve.jpg",220622],["HY1AbOOacAAPBp1.jpg",231078],["HY1B7J-bQAAbWbr.jpg",242844],["HY1buWZbMAAg012.jpg",93219],["HY1CyXjaEAALdrN.jpg",252676],["HY1DAWbbIAAK8Pn.jpg",42718],["HY1i-0dbIAAeoWz.jpg",307223],["HY1i9HJbkAAtbDE.jpg",270482],["HY1iWGzWwAAXiE7.jpg",292618],["HY1k-Jza4AA-QFX.jpg",91783],["HY1k1sRWgAAFFHl.jpg",164999],["HY1kx1tbsAAR1lB.jpg",342862],["HY1kx6haEAAOnTe.jpg",325120],["HY1litVWMAA5zvL.jpg",247866],["HY1QPDca8AATAvb.jpg",61349],["HY1RBt2asAAsgHj.jpg",121914],["HY1rdNfbsAASkRD.png",417586],["HY1T04kbQAAl1U1.jpg",446849],["HY1t5zHb0AA3SHS.png",199513],["HY1tB5EbkAAqY2s.png",288787],["HY1tx5hXMAArC6j.jpg",178594],["HY1xDfxaEAARief.jpg",186752],["HY1Z3enbkAABsiH.jpg",315152],["HY1Z4dsa0AAZyt8.jpg",307006],["HY1Zfa3bYAA7JJ5.jpg",58981],["HY2_4zdaEAAOmqG.jpg",98472],["HY223YcbMAALJsE.png",68148],["HY223YObYAAxGLD.png",79449],["HY23Bi4a8AAMMbT.png",444952],["HY23BtLaMAEemVO.png",395557],["HY24wrlbAAAb55T.jpg",74008],["HY26Ew6aUAAK4lY.jpg",305665],["HY26FtTaEAAvISU.jpg",573577],["HY26vp7bsAEV-l_.jpg",95093],["HY2bO9wWMAEgPzi.jpg",82406],["HY2D4OsbgAAyWQk.jpg",346104],["HY2D4OyaIAAS8vk.jpg",321151],["HY2DAuKaMAAyJLd.jpg",270871],["HY2dfvSacAE-SrE.jpg",402815],["HY2fc53bQAA0NHm.jpg",108709],["HY2fdT8aoAEaUtW.jpg",90816],["HY2fuXnawAA-ASG.jpg",356944],["HY2gD1nbgAEYU6F.jpg",218466],["HY2glTZa0AAO5BP.png",396337],["HY2hXb7agAAefwa.jpg",146887],["HY2jGD4bsAAKgc3.jpg",95843],["HY2jN5ibcAAruHX.jpg",48719],["HY2jN5QbUAAPu-P.jpg",46607],["HY2jN5UbwAALOCZ.jpg",65729],["HY2kOBRagAA5r6P.jpg",334713],["HY2m2ACa0AAwx0N.png",302938],["HY2oAIgbwAADB5x.jpg",164919],["HY2Qt9GbUAAsvvu.jpg",685580],["HY2SOk4bYAAcLFv.jpg",213052],["HY2SOkobMAAvhmR.jpg",344505],["HY2SOkwbwAA5Cvr.jpg",343910],["HY2TGcsagAA3vuU.jpg",100789],["HY2uDYba0AAFU12.jpg",109263],["HY2uDYZakAA34lg.jpg",108590],["HY2VkkmasAARNe4.jpg",1647503],["HY2woz0bEAAUxUv.jpg",49877],["HY2wozyawAAD0as.jpg",59945],["HY2yjzEWkAAzA9R.jpg",374993],["HY2zowJaIAAigFM.jpg",226058],["HY2zqHzbAAABUO1.jpg",227380],["HY2ZZccbQAAornc.jpg",994757],["HY3_z-DbkAAAB-B.png",668373],["HY3-310aMAAsZ7P.jpg",125308],["HY31cZoaIAACdt2.jpg",376920],["HY3A87_aQAAVAh-.jpg",92194],["HY3BI32aYAETHl3.png",254768],["HY3BI3ubkAA0qh5.png",207015],["HY3Ch13a8AAALZg.png",255354],["HY3Ch19bUAAj28h.png",215620],["HY3Ch9abQAAmaWl.png",455878],["HY3EigObgAAfnUa.jpg",226393],["HY3EWEIaIAAEtt6.png",285272],["HY3EWEMa4AAQiQd.png",246898],["HY3gAAka4AEoNlz.jpg",110766],["HY3gvWDagAApl20.jpg",86339],["HY3gvWebIAA99xN.jpg",73530],["HY3KyXUaIAAdkhW.png",449048],["HY3nMYwaAAAewCf.jpg",224877],["HY3P5_qW0AARQT3.jpg",91579],["HY3P6AWWIAAJHGM.jpg",84410],["HY3SY-la4AAkZbn.jpg",70079],["HY3SY-Ta8AAAt5A.jpg",77778],["HY3T4XOb0AE8-5J.jpg",79157],["HY3Tz63bMAABGd6.jpg",121835],["HY3TZcDWoAEZzn7.jpg",434131],["HY3TZcIWIAA4ACc.jpg",518694],["HY3TZcKWYAEqTnq.jpg",433700],["HY3u76tbIAAlkK1.jpg",210109],["HY3vyFfXoAAkwmd.jpg",59356],["HY3WQPqa4AA8Wqv.jpg",212581],["HY3wXktaoAAUQfz.jpg",361168],["HY3Z-ZRbYAA-rKC.jpg",245454],["HY41DJgbcAADfte.jpg",342714],["HY43_Yxa0AALYSV.jpg",251920],["HY49CRNaoAAjLj8.jpg",67861],["HY4A12daYAAsEHZ.jpg",290833],["HY4A12laUAAyw4a.jpg",303969],["HY4C7-sbUAA7dzv.jpg",193105],["HY4CuunacAApCVT.jpg",132046],["HY4GyQkW0AARpbw.jpg",226685],["HY4Hpt0XgAAqEiJ.jpg",97953],["HY4KXAkaQAAKEhM.png",330319],["HY4TnqEbQAAECAS.jpg",105694],["HY4TnZVbwAAoL_u.jpg",85772],["HY55FkSaMAAqEC_.jpg",141785],["HY55FkTbAAAkUyQ.jpg",140715],["HY5AvE-b0AAh1eN.jpg",101814],["HY5Ik8caQAAGTvR.jpg",52163],["HY5iNjJakAA7r6a.jpg",190695],["HY5j9K6aYAA8PvJ.jpg",413727],["HY5l-ZjacAAXdX3.jpg",168292],["HY5mN8DboAA7sXG.jpg",255395],["HY5sKyLbcAAvD5F.jpg",34186],["HY5tf0OagAAYQhc.jpg",452437],["HY5tTnca4AEQQu1.jpg",78957],["HY5umJlbAAAvZ1K.jpg",309278],["HY5v70fWkAAADh5.jpg",110456],["HY5VklbaYAA0dk-.jpg",134372],["HY5WOY7bQAAlcll.jpg",327601],["HY5WOY8bwAA6wGx.jpg",421376],["HY5WOZCb0AAYwRM.jpg",2298346],["HY5ZMOebIAANmWz.jpg",214740],["HY5ZMOZaYAA5UW1.jpg",220494],["HYalJYDaMAAIHLD.jpg",62995],["HYco-D6akAA05FJ.jpg",49973],["HYiBpUbXgAACDWl.jpg",36942],["HYw4sOobIAAKj0b.jpg",567036],["HYw4sOraIAAHWiE.jpg",652926],["HYw4sOva8AA0C2p.jpg",440681],["HYW9GMAaUAAw_tm.jpg",185799],["HYwCs01bcAAMBfh.jpg",496756],["HYwtLHabYAAJaim.jpg",575776],["HYwzJ_TaAAAGrxe.jpg",128143],["HYx3TNiaoAAxIN8.jpg",81272],["HYy2oBIbMAAhxRm.jpg",347258],["HYy2oBIboAA8WAv.jpg",327290],["HYy2oBObgAEAJUv.jpg",304313],["HYyCOrQWwAAzfUu.jpg",266596],["HYyflP5agAE6TZn.jpg",49651],["HZzpOmNbMAAM0_6.jpg",94032]];
+
+/* ============================================================
+   工具函数
+   ============================================================ */
 function $(sel){ return document.querySelector(sel); }
 function enc(s){ return encodeURIComponent(s); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function fmtSize(bytes){
   if (bytes == null) return "";
   if (bytes < 1024) return bytes + " B";
-  if (bytes < 1048576) return (bytes/1024).toFixed(1) + " KB";
-  return (bytes/1048576).toFixed(1) + " MB";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1048576).toFixed(1) + " MB";
 }
-function thumbName(name){ return name.replace(/\.(jpe?g|png)$/i, "") + ".jpg"; }
+function thumbName(name){ return name.replace(/\.(jpe?g|png|gif|webp|bmp)$/i, "") + ".jpg"; }
 function sourcesFor(dir, name){
   var e = enc(name);
   return [
@@ -198,6 +228,7 @@ function sourcesFor(dir, name){
 function fullSources(name){ return sourcesFor(DIR, name); }
 function thumbSources(name){ return sourcesFor(THUMBDIR, thumbName(name)); }
 function videoSources(name){ return sourcesFor(VIDDIR, name); }
+function blobUrl(dir, name){ return "https://github.com/" + REPO + "/blob/" + BRANCH + "/" + dir + enc(name); }
 function repoFileUrls(file){
   var e = enc(file);
   return [
@@ -211,33 +242,40 @@ function fetchTimeout(url, ms){
   return fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } })
     .finally(function(){ clearTimeout(t); });
 }
-function blobUrl(name){
-  return "https://github.com/" + REPO + "/blob/" + BRANCH + "/" + DIR + enc(name);
+function setStatus(msg, warn){
+  var el = $("#status");
+  el.textContent = msg;
+  el.classList.toggle("warn", !!warn);
 }
-function blobUrlVid(name){
-  return "https://github.com/" + REPO + "/blob/" + BRANCH + "/" + VIDDIR + enc(name);
-}
-/* ============ 状态 ============ */
-var photos = [];      /* {name, size, removed?} */
+
+/* ============================================================
+   状态
+   ============================================================ */
+var photos = [];         /* {name, size} */
 var videos = [];         /* {name, size} */
-var meta = new Map(); /* 文件名 -> {url, note}，来自 photos.json（可选） */
-var visible = [];     /* 当前搜索过滤后可见的照片索引 */
-var visibleVideos = [];  /* 搜索过滤后可见的视频索引 */
-var currentIdx = -1;  /* 灯箱当前照片索引 */
-var currentVid = -1;  /* 灯箱当前视频索引 */
+var meta = new Map();    /* 文件名 -> {url, note}（photos.json） */
+var visible = [];        /* 搜索过滤后可见照片索引 */
+var visibleVideos = [];  /* 搜索过滤后可见视频索引 */
+var currentIdx = -1;     /* 灯箱当前照片 */
+var currentVid = -1;     /* 播放器当前视频 */
 var currentTab = "photos";
-/* ============ 清单来源 ============ */
+
+/* ============================================================
+   清单来源（jsDelivr 优先，GitHub API 兜底）
+   ============================================================ */
 function fetchViaJsDelivr(){
   return fetchTimeout("https://data.jsdelivr.com/v1/packages/gh/" + REPO + "@" + BRANCH).then(function(r){
     if (!r.ok) throw new Error("jsDelivr HTTP " + r.status);
     return r.json();
   }).then(function(j){
     var ing = null, vid = null;
-    (j.files || []).forEach(function(d){ if (d.type === "directory") { if (d.name === "ing") ing = d; if (d.name === "videos") vid = d; } });
+    (j.files || []).forEach(function(d){
+      if (d.type === "directory") { if (d.name === "ing") ing = d; if (d.name === "videos") vid = d; }
+    });
     if (!ing) throw new Error("未找到 ing 目录");
     return {
       photos: ing.files.filter(function(f){ return f.type === "file"; }).map(function(f){ return { name: f.name, size: f.size }; }),
-      videos: vid ? vid.files.filter(function(f){ return f.type === "file" && /\.mp4$|\.webm$|\.ogv$|\.ogg$|\.mov$|\.m4v$|\.mkv$|\.avi$/i.test(f.name); }).map(function(f){ return { name: f.name, size: f.size }; }) : []
+      videos: vid ? vid.files.filter(function(f){ return f.type === "file" && VIDEO_EXT.test(f.name); }).map(function(f){ return { name: f.name, size: f.size }; }) : []
     };
   });
 }
@@ -249,8 +287,22 @@ function fetchViaGitHub(){
     var tree = j.tree || [];
     return {
       photos: tree.filter(function(t){ return t.type === "blob" && t.path.indexOf(DIR) === 0; }).map(function(t){ return { name: t.path.slice(DIR.length), size: t.size }; }),
-      videos: tree.filter(function(t){ return t.type === "blob" && t.path.indexOf(VIDDIR) === 0 && /\.mp4$|\.webm$|\.ogv$|\.ogg$|\.mov$|\.m4v$|\.mkv$|\.avi$/i.test(t.path); }).map(function(t){ return { name: t.path.slice(VIDDIR.length), size: t.size }; })
+      videos: tree.filter(function(t){ return t.type === "blob" && t.path.indexOf(VIDDIR) === 0 && VIDEO_EXT.test(t.path); }).map(function(t){ return { name: t.path.slice(VIDDIR.length), size: t.size }; })
     };
+  });
+}
+/* jsDelivr 对新目录有缓存延迟：照片成功但视频为空时，用 GitHub API 补全视频 */
+function fetchList(){
+  return fetchViaJsDelivr().then(function(live){
+    if (live && live.photos && live.photos.length && (!live.videos || live.videos.length === 0)) {
+      return fetchViaGitHub().then(function(g){
+        live.videos = (g && g.videos) || [];
+        return live;
+      }).catch(function(){ return live; });
+    }
+    return live;
+  }).catch(function(){
+    return fetchViaGitHub().catch(function(){ return null; });
   });
 }
 function loadManifest(){
@@ -279,7 +331,26 @@ function loadManifest(){
   }
   return tryNext(0);
 }
-/* ============ 渲染 ============ */
+
+/* ============================================================
+   清单缓存（localStorage，回访秒开）
+   ============================================================ */
+function readListCache(){
+  try {
+    var c = JSON.parse(localStorage.getItem(LIST_CACHE_KEY));
+    if (c && c.t && (Date.now() - c.t) < LIST_TTL && Array.isArray(c.photos)) return c;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+function writeListCache(){
+  try {
+    localStorage.setItem(LIST_CACHE_KEY, JSON.stringify({ t: Date.now(), photos: photos, videos: videos }));
+  } catch (e) { /* ignore */ }
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
 function renderGrid(){
   var grid = $("#grid");
   grid.innerHTML = "";
@@ -290,15 +361,19 @@ function renderGrid(){
     tile.dataset.idx = String(i);
     tile.dataset.name = p.name;
     if (meta.has(p.name)) tile.classList.add("has-src");
+
     var img = document.createElement("img");
     img.loading = "lazy";
     img.decoding = "async";
     img.alt = p.name;
     img.dataset.tried = "0";
+    if (i < FAST_FIRST) img.setAttribute("fetchpriority", "high");
     img.src = thumbSources(p.name)[0];
     img.addEventListener("error", onGridImgError);
+
     var cap = document.createElement("figcaption");
     cap.innerHTML = "<span class='fname'>" + esc(p.name) + "</span><span class='fsize'>" + fmtSize(p.size) + "</span>";
+
     tile.appendChild(img);
     tile.appendChild(cap);
     tile.addEventListener("click", function(){ openLightbox(i); });
@@ -316,53 +391,43 @@ function onGridImgError(e){
     img.src = sources[tried + 1];
   } else {
     img.remove();
-    tile.classList.add("failed");
     var ph = document.createElement("div");
     ph.className = "failed-ph";
-    ph.innerHTML = "<span>加载失败</span><a href='" + blobUrl(tile.dataset.name) + "' target='_blank' rel='noopener'>到 GitHub 查看 ↗</a>";
+    ph.innerHTML = "<span>加载失败</span><a href='" + blobUrl(DIR, tile.dataset.name) + "' target='_blank' rel='noopener'>到 GitHub 查看 ↗</a>";
     ph.addEventListener("click", function(ev){ ev.stopPropagation(); });
     tile.appendChild(ph);
   }
 }
+/* 视频卡片：纯占位（不预加载视频字节），点击才进播放器加载 —— 视频提速关键 */
 function renderVideos(){
-  if (!VIDEO_ENABLED) { $("#vgrid").innerHTML = ""; return; }
   var grid = $("#vgrid");
   grid.innerHTML = "";
+  if (!VIDEO_ENABLED) return;
   var frag = document.createDocumentFragment();
   videos.forEach(function(v, i){
     var card = document.createElement("figure");
     card.className = "vcard";
     card.dataset.idx = String(i);
     card.dataset.name = v.name;
-    var vid = document.createElement("video");
-    vid.preload = "metadata";
-    vid.muted = true;
-    vid.playsInline = true;
-    vid.dataset.tried = "0";
-    vid.src = videoSources(v.name)[0];
-    vid.addEventListener("error", onVidError);
+
+    var ph = document.createElement("div");
+    ph.className = "vplaceholder";
+    ph.textContent = "🎬";
+
     var play = document.createElement("div");
     play.className = "vplay";
-    play.textContent = "▶";
+    play.innerHTML = "<span>▶</span>";
+
     var cap = document.createElement("figcaption");
     cap.innerHTML = "<span class='fname'>" + esc(v.name) + "</span><span class='fsize'>" + fmtSize(v.size) + "</span>";
-    card.appendChild(vid);
+
+    card.appendChild(ph);
     card.appendChild(play);
     card.appendChild(cap);
     card.addEventListener("click", function(){ openVideoModal(i); });
     frag.appendChild(card);
   });
   grid.appendChild(frag);
-}
-function onVidError(e){
-  var vid = e.currentTarget;
-  var card = vid.parentElement;
-  var tried = parseInt(vid.dataset.tried || "0", 10);
-  var sources = videoSources(card.dataset.name);
-  if (tried < sources.length - 1) {
-    vid.dataset.tried = String(tried + 1);
-    vid.src = sources[tried + 1];
-  }
 }
 function updateStats(){
   $("#stat-count").textContent = String(photos.length);
@@ -375,6 +440,14 @@ function updateTabCounts(){
   $("#tc-photos").textContent = String(photos.length);
   $("#tc-videos").textContent = String(videos.length);
 }
+function renderAll(){
+  renderGrid();
+  renderVideos();
+}
+
+/* ============================================================
+   搜索过滤
+   ============================================================ */
 function applyFilter(){
   var q = $("#search").value.trim().toLowerCase();
   visible = [];
@@ -410,7 +483,10 @@ function switchTab(tab){
   $("#video-sec").hidden = tab !== "videos";
   applyFilter();
 }
-/* ============ 灯箱 ============ */
+
+/* ============================================================
+   照片灯箱（看原图）
+   ============================================================ */
 function openLightbox(idx){
   currentIdx = idx;
   $("#lightbox").hidden = false;
@@ -442,7 +518,7 @@ function updateLightbox(){
   if (m && m.url) { xLink.hidden = false; xLink.href = m.url; } else { xLink.hidden = true; }
   var noteEl = $("#lb-note");
   if (m && m.note) { noteEl.hidden = false; noteEl.textContent = m.note; } else { noteEl.hidden = true; }
-  $("#lb-gh").href = blobUrl(p.name);
+  $("#lb-gh").href = blobUrl(DIR, p.name);
   preloadAdjacent();
 }
 function onLbImgError(e){
@@ -455,7 +531,7 @@ function onLbImgError(e){
   } else {
     img.classList.remove("loading");
     $("#lb-failed").hidden = false;
-    $("#lb-failed-link").href = blobUrl(photos[currentIdx].name);
+    $("#lb-failed-link").href = blobUrl(DIR, photos[currentIdx].name);
   }
 }
 function lbStep(dir){
@@ -473,7 +549,10 @@ function preloadAdjacent(){
     im.src = fullSources(photos[i].name)[0];
   });
 }
-/* ============ 视频播放器 ============ */
+
+/* ============================================================
+   视频播放器（点击才加载视频字节）
+   ============================================================ */
 function openVideoModal(idx){
   currentVid = idx;
   $("#vmodal").hidden = false;
@@ -497,11 +576,12 @@ function updateVideoModal(){
   el.dataset.tried = "0";
   el.onerror = onVmError;
   el.src = videoSources(v.name)[0];
-  $("#vm-name").textContent = v.name;
-  $("#vm-size").textContent = fmtSize(v.size);
-  $("#vm-gh").href = blobUrlVid(v.name);
+  el.load();
   var pr = el.play();
   if (pr && pr.catch) pr.catch(function(){});
+  $("#vm-name").textContent = v.name;
+  $("#vm-size").textContent = fmtSize(v.size);
+  $("#vm-gh").href = blobUrl(VIDDIR, v.name);
 }
 function onVmError(e){
   var el = e.currentTarget;
@@ -512,28 +592,33 @@ function onVmError(e){
     el.src = sources[tried + 1];
   } else {
     $("#vm-failed").hidden = false;
-    $("#vm-failed-link").href = blobUrlVid(videos[currentVid].name);
+    $("#vm-failed-link").href = blobUrl(VIDDIR, videos[currentVid].name);
   }
 }
-/* ============ 刷新清单 ============ */
+
+/* ============================================================
+   刷新清单
+   ============================================================ */
 function refreshList(manual){
   var btn = $("#refresh");
   btn.disabled = true;
   btn.classList.add("spinning");
   if (manual) setStatus("正在从 GitHub 拉取最新清单…");
-  function done(live){
+
+  fetchList().then(function(live){
     btn.disabled = false;
     btn.classList.remove("spinning");
     if (live && live.photos && live.photos.length) {
       photos = live.photos.slice().sort(function(a, b){ return a.name.localeCompare(b.name); });
       videos = (live.videos || []).slice().sort(function(a, b){ return a.name.localeCompare(b.name); });
-      renderGrid();
-      renderVideos();
-      applyFilter();
+      writeListCache();
+      renderAll();
       updateStats();
       updateTabCounts();
+      applyFilter();
       if (!$("#lightbox").hidden && currentIdx >= 0) updateLightbox();
-      setStatus("已更新到最新 · " + photos.length + " 张");
+      if (!$("#vmodal").hidden && currentVid >= 0) updateVideoModal();
+      setStatus("已更新到最新 · " + photos.length + " 张照片" + (videos.length ? " · " + videos.length + " 个视频" : ""));
     } else {
       setStatus("内置清单 · " + SNAPSHOT.length + " 张（快照 " + SNAPSHOT_DATE + "）· 在线刷新失败，图片仍可直接加载", true);
     }
@@ -545,38 +630,25 @@ function refreshList(manual){
         if (!$("#lightbox").hidden && currentIdx >= 0) updateLightbox();
       }
     });
-  }
-  // 先尝试 jsDelivr；如果 videos 为空（缓存延迟），再用 GitHub API 补全
-  fetchViaJsDelivr().then(function(live){
-    if (live && live.photos && live.photos.length && (!live.videos || live.videos.length === 0)) {
-      // jsDelivr 缓存可能还没同步新目录，用 GitHub API 获取完整列表
-      return fetchViaGitHub().then(function(gitLive){
-        // 合并：照片优先用 jsDelivr（通常更快），视频用 GitHub API（实时）
-        live.videos = gitLive.videos || [];
-        done(live);
-      });
-    } else {
-      done(live);
-    }
-  }).catch(function(){
-    return fetchViaGitHub().then(done).catch(function(){
-      return done(null);
-    });
   });
 }
-/* ============ 事件 ============ */
+
+/* ============================================================
+   事件
+   ============================================================ */
 function bindEvents(){
   $("#search").addEventListener("input", applyFilter);
   $("#refresh").addEventListener("click", function(){ refreshList(true); });
-  if (!VIDEO_ENABLED) {
-    $("#tab-videos").style.display = "none";
-    $("#tab-photos").classList.add("active");
-  } else {
-    $("#tab-photos").addEventListener("click", function(){ currentTab="photos"; switchTab(currentTab); });
-    $("#tab-videos").addEventListener("click", function(){ currentTab="videos"; switchTab(currentTab); });
-  }
+  $("#tab-photos").addEventListener("click", function(){ switchTab("photos"); });
+  $("#tab-videos").addEventListener("click", function(){ switchTab("videos"); });
   $("#lb-close").addEventListener("click", closeLightbox);
+  $("#lb-prev").addEventListener("click", function(){ lbStep(-1); });
+  $("#lb-next").addEventListener("click", function(){ lbStep(1); });
+  $("#lightbox").addEventListener("click", function(e){ if (e.target.id === "lightbox") closeLightbox(); });
+  $("#vm-close").addEventListener("click", closeVideoModal);
   $("#vmodal").addEventListener("click", function(e){ if (e.target.id === "vmodal") closeVideoModal(); });
+  if (!VIDEO_ENABLED) $("#tab-videos").style.display = "none";
+
   document.addEventListener("keydown", function(e){
     if (!$("#vmodal").hidden) { if (e.key === "Escape") closeVideoModal(); return; }
     if ($("#lightbox").hidden) return;
@@ -584,18 +656,36 @@ function bindEvents(){
     else if (e.key === "ArrowLeft") lbStep(-1);
     else if (e.key === "ArrowRight") lbStep(1);
   });
+  /* 移动端滑动切换照片 */
+  var touchX = null;
+  $("#lightbox").addEventListener("touchstart", function(e){ touchX = e.changedTouches[0].clientX; }, { passive: true });
+  $("#lightbox").addEventListener("touchend", function(e){
+    if (touchX == null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) lbStep(dx > 0 ? -1 : 1);
+    touchX = null;
+  }, { passive: true });
 }
-/* ============ 初始化 ============ */
+
+/* ============================================================
+   初始化（缓存优先 → 内置快照 → 后台刷新）
+   ============================================================ */
 function init(){
-  photos = SNAPSHOT.map(function(s){ return { name: s[0], size: s[1] }; });
-  videos = [];
-  renderGrid();
-  renderVideos();
-  applyFilter();
+  var cache = readListCache();
+  if (cache) {
+    photos = cache.photos;
+    videos = cache.videos || [];
+    setStatus("已加载缓存清单 · " + photos.length + " 张，正在检查更新…");
+  } else {
+    photos = SNAPSHOT.map(function(s){ return { name: s[0], size: s[1] }; });
+    videos = [];
+    setStatus("内置清单 · " + SNAPSHOT.length + " 张（快照 " + SNAPSHOT_DATE + "），正在检查更新…");
+  }
+  renderAll();
   updateStats();
   updateTabCounts();
+  applyFilter();
   bindEvents();
-  setStatus("内置清单 · " + SNAPSHOT.length + " 张（快照 " + SNAPSHOT_DATE + "），正在检查更新…");
   refreshList(false);
 }
 init();
