@@ -88,6 +88,7 @@ footer a{color:var(--accent);text-decoration:none}
 .lb-bar a:hover{text-decoration:underline}
 .lb-note{color:var(--text)}
 #lb-failed,#vm-failed{margin-top:12px;font-size:13px;color:var(--warn)}
+#vm-loading{margin-top:12px;font-size:13px;color:var(--text2)}
 #lb-failed a,#vm-failed a{color:var(--accent)}
 .lb-btn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;font-family:inherit;transition:background .15s}
 .lb-btn:hover{background:rgba(255,255,255,.2)}
@@ -154,7 +155,7 @@ footer a{color:var(--accent);text-decoration:none}
 
 <footer>
   数据来源：<a href="https://github.com/ahq-xhfqj/X-Photo-Collection" target="_blank" rel="noopener">github.com/ahq-xhfqj/X-Photo-Collection</a>（ing/ 照片 · videos/ 视频）<br>
-  页面打开时自动获取最新文件清单并本地缓存，新增内容自动显示；资源优先经 jsDelivr CDN 加载，失败时自动切换备用源。
+  页面打开时自动获取最新文件清单并本地缓存，新增内容自动显示；资源优先经 jsDelivr CDN 加载，失败时自动切换备用源。<br>页面版本 <b id="page-ver"></b>
 </footer>
 
 <div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="照片查看器">
@@ -176,6 +177,7 @@ footer a{color:var(--accent);text-decoration:none}
 <div id="vmodal" hidden role="dialog" aria-modal="true" aria-label="视频播放器">
   <button id="vm-close" class="lb-btn" aria-label="关闭">×</button>
   <video id="vm-video" controls playsinline preload="none"></video>
+  <div id="vm-loading" hidden>视频加载中…</div>
   <div id="vm-failed" hidden>视频加载失败 · <a id="vm-failed-link" href="#" target="_blank" rel="noopener">到 GitHub 查看 ↗</a></div>
   <div class="lb-bar">
     <span id="vm-name"></span>
@@ -200,6 +202,7 @@ var LIST_CACHE_KEY = "xpc_list_v2";   /* localStorage 清单缓存键 */
 var LIST_TTL = 10 * 60 * 1000;        /* 缓存有效期 10 分钟 */
 var FAST_FIRST = 8;                   /* 首屏高优先级加载的图片数 */
 var VIDEO_EXT = /\.(mp4|webm|ogv|ogg|mov|m4v|mkv|avi)$/i;
+var PAGE_VERSION = "2026-12-25r2";
 
 /* 内置照片清单快照 [[文件名, 字节大小], ...]，断网兜底 */
 var SNAPSHOT = [["HaNcEovbUAEXhAI.jpg",151818],["HaPPgVcbYAUGiu2.jpg",76990],["HaRgqjgboAACTCl.jpg",137081],["HaRN_GQbYAAdAGR.png",509471],["HaTa76pawAAupkA.jpg",138337],["HY029pZbcAAZXt-.jpg",56103],["HY04GGqbMAABPj2.jpg",106242],["HY055uQagAAATak.jpg",16940],["HY06c4xasAADhPM.jpg",1443954],["HY08AGYbYAAoatI.jpg",228565],["HY1-h5aacAAqLQA.jpg",118293],["HY164pNaUAAY68h.jpg",52724],["HY164pQaEAAZJTf.jpg",10873],["HY17aA_asAAjUKp.jpg",63901],["HY1AbOhaYAABzve.jpg",220622],["HY1AbOOacAAPBp1.jpg",231078],["HY1B7J-bQAAbWbr.jpg",242844],["HY1buWZbMAAg012.jpg",93219],["HY1CyXjaEAALdrN.jpg",252676],["HY1DAWbbIAAK8Pn.jpg",42718],["HY1i-0dbIAAeoWz.jpg",307223],["HY1i9HJbkAAtbDE.jpg",270482],["HY1iWGzWwAAXiE7.jpg",292618],["HY1k-Jza4AA-QFX.jpg",91783],["HY1k1sRWgAAFFHl.jpg",164999],["HY1kx1tbsAAR1lB.jpg",342862],["HY1kx6haEAAOnTe.jpg",325120],["HY1litVWMAA5zvL.jpg",247866],["HY1QPDca8AATAvb.jpg",61349],["HY1RBt2asAAsgHj.jpg",121914],["HY1rdNfbsAASkRD.png",417586],["HY1T04kbQAAl1U1.jpg",446849],["HY1t5zHb0AA3SHS.png",199513],["HY1tB5EbkAAqY2s.png",288787],["HY1tx5hXMAArC6j.jpg",178594],["HY1xDfxaEAARief.jpg",186752],["HY1Z3enbkAABsiH.jpg",315152],["HY1Z4dsa0AAZyt8.jpg",307006],["HY1Zfa3bYAA7JJ5.jpg",58981],["HY2_4zdaEAAOmqG.jpg",98472],["HY223YcbMAALJsE.png",68148],["HY223YObYAAxGLD.png",79449],["HY23Bi4a8AAMMbT.png",444952],["HY23BtLaMAEemVO.png",395557],["HY24wrlbAAAb55T.jpg",74008],["HY26Ew6aUAAK4lY.jpg",305665],["HY26FtTaEAAvISU.jpg",573577],["HY26vp7bsAEV-l_.jpg",95093],["HY2bO9wWMAEgPzi.jpg",82406],["HY2D4OsbgAAyWQk.jpg",346104],["HY2D4OyaIAAS8vk.jpg",321151],["HY2DAuKaMAAyJLd.jpg",270871],["HY2dfvSacAE-SrE.jpg",402815],["HY2fc53bQAA0NHm.jpg",108709],["HY2fdT8aoAEaUtW.jpg",90816],["HY2fuXnawAA-ASG.jpg",356944],["HY2gD1nbgAEYU6F.jpg",218466],["HY2glTZa0AAO5BP.png",396337],["HY2hXb7agAAefwa.jpg",146887],["HY2jGD4bsAAKgc3.jpg",95843],["HY2jN5ibcAAruHX.jpg",48719],["HY2jN5QbUAAPu-P.jpg",46607],["HY2jN5UbwAALOCZ.jpg",65729],["HY2kOBRagAA5r6P.jpg",334713],["HY2m2ACa0AAwx0N.png",302938],["HY2oAIgbwAADB5x.jpg",164919],["HY2Qt9GbUAAsvvu.jpg",685580],["HY2SOk4bYAAcLFv.jpg",213052],["HY2SOkobMAAvhmR.jpg",344505],["HY2SOkwbwAA5Cvr.jpg",343910],["HY2TGcsagAA3vuU.jpg",100789],["HY2uDYba0AAFU12.jpg",109263],["HY2uDYZakAA34lg.jpg",108590],["HY2VkkmasAARNe4.jpg",1647503],["HY2woz0bEAAUxUv.jpg",49877],["HY2wozyawAAD0as.jpg",59945],["HY2yjzEWkAAzA9R.jpg",374993],["HY2zowJaIAAigFM.jpg",226058],["HY2zqHzbAAABUO1.jpg",227380],["HY2ZZccbQAAornc.jpg",994757],["HY3_z-DbkAAAB-B.png",668373],["HY3-310aMAAsZ7P.jpg",125308],["HY31cZoaIAACdt2.jpg",376920],["HY3A87_aQAAVAh-.jpg",92194],["HY3BI32aYAETHl3.png",254768],["HY3BI3ubkAA0qh5.png",207015],["HY3Ch13a8AAALZg.png",255354],["HY3Ch19bUAAj28h.png",215620],["HY3Ch9abQAAmaWl.png",455878],["HY3EigObgAAfnUa.jpg",226393],["HY3EWEIaIAAEtt6.png",285272],["HY3EWEMa4AAQiQd.png",246898],["HY3gAAka4AEoNlz.jpg",110766],["HY3gvWDagAApl20.jpg",86339],["HY3gvWebIAA99xN.jpg",73530],["HY3KyXUaIAAdkhW.png",449048],["HY3nMYwaAAAewCf.jpg",224877],["HY3P5_qW0AARQT3.jpg",91579],["HY3P6AWWIAAJHGM.jpg",84410],["HY3SY-la4AAkZbn.jpg",70079],["HY3SY-Ta8AAAt5A.jpg",77778],["HY3T4XOb0AE8-5J.jpg",79157],["HY3Tz63bMAABGd6.jpg",121835],["HY3TZcDWoAEZzn7.jpg",434131],["HY3TZcIWIAA4ACc.jpg",518694],["HY3TZcKWYAEqTnq.jpg",433700],["HY3u76tbIAAlkK1.jpg",210109],["HY3vyFfXoAAkwmd.jpg",59356],["HY3WQPqa4AA8Wqv.jpg",212581],["HY3wXktaoAAUQfz.jpg",361168],["HY3Z-ZRbYAA-rKC.jpg",245454],["HY41DJgbcAADfte.jpg",342714],["HY43_Yxa0AALYSV.jpg",251920],["HY49CRNaoAAjLj8.jpg",67861],["HY4A12daYAAsEHZ.jpg",290833],["HY4A12laUAAyw4a.jpg",303969],["HY4C7-sbUAA7dzv.jpg",193105],["HY4CuunacAApCVT.jpg",132046],["HY4GyQkW0AARpbw.jpg",226685],["HY4Hpt0XgAAqEiJ.jpg",97953],["HY4KXAkaQAAKEhM.png",330319],["HY4TnqEbQAAECAS.jpg",105694],["HY4TnZVbwAAoL_u.jpg",85772],["HY55FkSaMAAqEC_.jpg",141785],["HY55FkTbAAAkUyQ.jpg",140715],["HY5AvE-b0AAh1eN.jpg",101814],["HY5Ik8caQAAGTvR.jpg",52163],["HY5iNjJakAA7r6a.jpg",190695],["HY5j9K6aYAA8PvJ.jpg",413727],["HY5l-ZjacAAXdX3.jpg",168292],["HY5mN8DboAA7sXG.jpg",255395],["HY5sKyLbcAAvD5F.jpg",34186],["HY5tf0OagAAYQhc.jpg",452437],["HY5tTnca4AEQQu1.jpg",78957],["HY5umJlbAAAvZ1K.jpg",309278],["HY5v70fWkAAADh5.jpg",110456],["HY5VklbaYAA0dk-.jpg",134372],["HY5WOY7bQAAlcll.jpg",327601],["HY5WOY8bwAA6wGx.jpg",421376],["HY5WOZCb0AAYwRM.jpg",2298346],["HY5ZMOebIAANmWz.jpg",214740],["HY5ZMOZaYAA5UW1.jpg",220494],["HYalJYDaMAAIHLD.jpg",62995],["HYco-D6akAA05FJ.jpg",49973],["HYiBpUbXgAACDWl.jpg",36942],["HYw4sOobIAAKj0b.jpg",567036],["HYw4sOraIAAHWiE.jpg",652926],["HYw4sOva8AA0C2p.jpg",440681],["HYW9GMAaUAAw_tm.jpg",185799],["HYwCs01bcAAMBfh.jpg",496756],["HYwtLHabYAAJaim.jpg",575776],["HYwzJ_TaAAAGrxe.jpg",128143],["HYx3TNiaoAAxIN8.jpg",81272],["HYy2oBIbMAAhxRm.jpg",347258],["HYy2oBIboAA8WAv.jpg",327290],["HYy2oBObgAEAJUv.jpg",304313],["HYyCOrQWwAAzfUu.jpg",266596],["HYyflP5agAE6TZn.jpg",49651],["HZzpOmNbMAAM0_6.jpg",94032]];
@@ -291,14 +294,40 @@ function fetchViaGitHub(){
     };
   });
 }
-/* jsDelivr 对新目录有缓存延迟：照片成功但视频为空时，用 GitHub API 补全视频 */
+/* videos.json 清单（走 CDN，不受 GitHub API 限流影响） */
+function loadVideosManifest(){
+  var urls = repoFileUrls("videos.json");
+  function tryNext(i){
+    if (i >= urls.length) return Promise.resolve(null);
+    return fetchTimeout(urls[i], 8000).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      var out = [];
+      var arr = Array.isArray(j) ? j : Object.keys(j).map(function(k){
+        var v = j[k];
+        return { name: k, size: (v && v.size) || (typeof v === "number" ? v : 0) };
+      });
+      arr.forEach(function(it){
+        var name = it && (it.name || it.file);
+        if (name && VIDEO_EXT.test(name)) out.push({ name: name, size: it.size || 0 });
+      });
+      return out.length ? out : null;
+    }).catch(function(){ return tryNext(i + 1); });
+  }
+  return tryNext(0);
+}
+/* jsDelivr 对新目录有缓存延迟：照片成功但视频为空时，先 videos.json 再 GitHub API 补全 */
 function fetchList(){
   return fetchViaJsDelivr().then(function(live){
     if (live && live.photos && live.photos.length && (!live.videos || live.videos.length === 0)) {
-      return fetchViaGitHub().then(function(g){
-        live.videos = (g && g.videos) || [];
-        return live;
-      }).catch(function(){ return live; });
+      return loadVideosManifest().then(function(vj){
+        if (vj && vj.length) { live.videos = vj; return live; }
+        return fetchViaGitHub().then(function(g){
+          live.videos = (g && g.videos) || [];
+          return live;
+        }).catch(function(){ return live; });
+      });
     }
     return live;
   }).catch(function(){
@@ -573,8 +602,10 @@ function updateVideoModal(){
   if (!v) return;
   var el = $("#vm-video");
   $("#vm-failed").hidden = true;
+  $("#vm-loading").hidden = false;
   el.dataset.tried = "0";
   el.onerror = onVmError;
+  el.oncanplay = function(){ $("#vm-loading").hidden = true; };
   el.src = videoSources(v.name)[0];
   el.load();
   var pr = el.play();
@@ -591,6 +622,7 @@ function onVmError(e){
     el.dataset.tried = String(tried + 1);
     el.src = sources[tried + 1];
   } else {
+    $("#vm-loading").hidden = true;
     $("#vm-failed").hidden = false;
     $("#vm-failed-link").href = blobUrl(VIDDIR, videos[currentVid].name);
   }
@@ -686,6 +718,7 @@ function init(){
   updateTabCounts();
   applyFilter();
   bindEvents();
+  $("#page-ver").textContent = PAGE_VERSION;
   refreshList(false);
 }
 init();
