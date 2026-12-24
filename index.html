@@ -542,11 +542,23 @@ function refreshList(manual){
       }
     });
   }
-  return fetchViaJsDelivr().catch(function(){
-    return fetchViaGitHub();
+  // 先尝试 jsDelivr；如果 videos 为空（缓存延迟），再用 GitHub API 补全
+  fetchViaJsDelivr().then(function(live){
+    if (live && live.photos && live.photos.length && (!live.videos || live.videos.length === 0)) {
+      // jsDelivr 缓存可能还没同步新目录，用 GitHub API 获取完整列表
+      return fetchViaGitHub().then(function(gitLive){
+        // 合并：照片优先用 jsDelivr（通常更快），视频用 GitHub API（实时）
+        live.videos = gitLive.videos || [];
+        done(live);
+      });
+    } else {
+      done(live);
+    }
   }).catch(function(){
-    return null;
-  }).then(done);
+    return fetchViaGitHub().then(done).catch(function(){
+      return done(null);
+    });
+  });
 }
 /* ============ 事件 ============ */
 function bindEvents(){
