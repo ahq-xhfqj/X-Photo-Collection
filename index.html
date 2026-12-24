@@ -48,6 +48,10 @@ main{max-width:1280px;margin:0 auto;padding:14px 20px 40px}
 .tile .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .fsize{color:#9aa4b2;flex-shrink:0}
 .tile.has-src::after{content:"↗";position:absolute;top:6px;right:6px;background:rgba(29,155,240,.92);color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tile .orig-btn{position:absolute;top:6px;left:6px;z-index:3;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11px;line-height:1;padding:4px 9px;border-radius:999px;cursor:pointer;opacity:0;transition:opacity .15s,background .15s;text-decoration:none;backdrop-filter:blur(4px);font-family:inherit}
+.tile:hover .orig-btn{opacity:1}
+.tile .orig-btn:hover{background:rgba(29,155,240,.92);border-color:transparent}
+@media (hover:none){.tile .orig-btn{opacity:.9}}
 .failed-ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:var(--text2);font-size:12px;background:var(--bg2)}
 .failed-ph a{color:var(--accent);font-size:12px;text-decoration:none}
 #empty{text-align:center;color:var(--text2);padding:70px 0;font-size:14px}
@@ -272,6 +276,17 @@ function renderGrid(){
 
     tile.appendChild(img);
     tile.appendChild(cap);
+
+    var obtn = document.createElement("a");
+    obtn.className = "orig-btn";
+    obtn.href = fullSources(p.name)[0];
+    obtn.target = "_blank";
+    obtn.rel = "noopener";
+    obtn.textContent = "原图 ↗";
+    obtn.title = "在新标签页打开原图";
+    obtn.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    tile.appendChild(obtn);
+
     tile.addEventListener("click", function(){ openLightbox(i); });
     frag.appendChild(tile);
   });
