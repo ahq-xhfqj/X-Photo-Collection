@@ -279,12 +279,9 @@ function renderGrid(){
 
     var obtn = document.createElement("a");
     obtn.className = "orig-btn";
-    obtn.href = fullSources(p.name)[0];
-    obtn.target = "_blank";
-    obtn.rel = "noopener";
-    obtn.textContent = "原图 ↗";
-    obtn.title = "在新标签页打开原图";
-    obtn.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    obtn.textContent = "原图";
+    obtn.title = "在页面内查看原图";
+    obtn.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); openLightbox(i); });
     tile.appendChild(obtn);
 
     tile.addEventListener("click", function(){ openLightbox(i); });
